@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Nullref.Timesheets.WebsiteApi": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "api/swagger",
+      "applicationUrl": "http://localhost:6280",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

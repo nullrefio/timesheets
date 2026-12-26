@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Nullref.Analyzers.CommandQueryGenerator" />
+    <PackageReference Include="Nullref.Common.Caching" />
+    <PackageReference Include="Nullref.Common.DependencyInjection" />
+    <PackageReference Include="Nullref.Common.EFFunctional" />
+    <PackageReference Include="Nullref.Common.Logging" />
+    <PackageReference Include="Nullref.Common.ModelBases" />
+    <PackageReference Include="Nullref.Common.TextToQuery" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="NodaTime" />
+    <PackageReference Include="PDFsharp-MigraDoc" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.Timesheets.DataStorage\Nullref.Timesheets.DataStorage.csproj" />
+    <ProjectReference Include="..\Nullref.Timesheets.Infrastructure\Nullref.Timesheets.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>$(AssemblyName).Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

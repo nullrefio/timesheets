@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" />
+    <PackageReference Include="MicroElements.Swashbuckle.NodaTime" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" />
+    <PackageReference Include="NodaTime" />
+    <PackageReference Include="NodaTime.Serialization.SystemTextJson" />
+    <PackageReference Include="Nullref.Common.DependencyInjection" />
+    <PackageReference Include="Nullref.Common.Logging" />
+    <PackageReference Include="Nullref.Common.ModelBases" />
+    <PackageReference Include="Nullref.Common.Serialization" />
+    <PackageReference Include="Nullref.Common.SwaggerConfiguration" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.Timesheets.DataStorage.Services.Core\Nullref.Timesheets.DataStorage.Services.Core.csproj" />
+    <ProjectReference Include="..\Nullref.Timesheets.Integrations.Hirehub\Nullref.Timesheets.Integrations.Hirehub.csproj" />
+    <ProjectReference Include="..\Nullref.Timesheets.Integrations.Geolocation\Nullref.Timesheets.Integrations.Geolocation.csproj" />
+    <ProjectReference Include="..\Nullref.Timesheets.Integrations.Ai\Nullref.Timesheets.Integrations.Ai.csproj" />
+    <ProjectReference Include="..\Nullref.Timesheets.Integrations.Payments\Nullref.Timesheets.Integrations.Payments.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>$(AssemblyName).Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

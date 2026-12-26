@@ -1,0 +1,21 @@
+<h1>Deployment</h1>
+<p>One host, four containers: <code>postgres</code>, <code>migrate</code> (one-off), <code>api</code> and <code>web</code> (nginx serving the site and proxying <code>/api</code>). Nothing is compiled on the server, because the private Nullref feed is reachable only from a developer machine. The files are in <code>deploy/</code>; <code>deploy/README.md</code> has the steps.</p>
+<div class="note">Written but never built or run: no Docker was available, and <code>publish.bat</code> has never run on Windows.</div>
+<h2>Steps</h2>
+<ol>
+<li>On a machine that can reach the feed, run <code>deploy\publish.bat</code>. It publishes the API, migrations and demo seeder, runs <code>npm run verify</code> and gathers everything in <code>deploy\out</code>.</li>
+<li>Copy <code>deploy\out</code> to the server and fill in <code>.env</code> from <code>.env.example</code>. The database password, JWT signing key and site base URL are required.</li>
+<li><code>docker compose up -d --build</code>. <code>migrate</code> must succeed before <code>api</code> starts.</li>
+<li>Optional demo data on an empty database: <code>docker compose --profile demo up seed</code>.</li>
+</ol>
+<h2>Operational notes</h2>
+<ul>
+<li>Terminate TLS in front of <code>web</code>. Do not publish the API container's port.</li>
+<li>Run one API instance with jobs on. There is no leader election; set <code>RecurringJobs__Enabled=false</code> on any other instance.</li>
+<li>There is no first-Admin bootstrap except the demo seed or a manual <code>app_user</code> row.</li>
+<li>Messages start in capture mode: each email and text is stored and shown in the recipient's inbox, and nothing is sent until <code>NOTIFICATION_MODE=Live</code> and an SMTP and/or Twilio account are configured. US texts need A2P 10DLC registration.</li>
+<li>Invoice PDFs need Liberation, DejaVu or Arial fonts; the API image installs <code>fonts-liberation</code>.</li>
+<li>All state is the <code>pgdata</code> volume. Back it up with <code>pg_dump</code>.</li>
+</ul>
+<h2>Key settings</h2>
+<p>Set as environment variables: <code>ConnectionStrings__Default</code>, <code>Jwt__SigningKey</code>, <code>ApprovalLink__WebsiteBaseUrl</code>, <code>Invoice__AgencyName</code>, <code>Integration__ApiKey</code>, <code>Hirehub__Enabled</code>, <code>Hirehub__BaseUrl</code>, <code>Hirehub__ApiToken</code>, <code>Geolocation__Enabled</code>, <code>Geolocation__BaseUrl</code>, <code>Geolocation__ApiToken</code>, <code>Ai__ApiKey</code>, <code>Ai__Model</code>, <code>Gsa__ApiKey</code>, <code>Notification__Mode</code>, <code>Notification__Smtp__*</code>, <code>Notification__Twilio__*</code>.</p>

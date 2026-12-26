@@ -1,0 +1,12 @@
+# Runtime-only image: no .NET SDK and no NuGet restore. publish.bat already ran `dotnet publish` on a machine that can reach
+# the private Nullref* feed, so this copies the published app in.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# Invoice PDFs: PDFsharp has no font fallback on Linux, and the aspnet image ships no fonts. InvoicePdfRenderer looks for
+# Liberation or DejaVu; without one, PDF rendering fails.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . .
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Nullref.Timesheets.WebsiteApi.dll"]

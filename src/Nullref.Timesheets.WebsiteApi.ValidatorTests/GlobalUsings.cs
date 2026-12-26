@@ -1,0 +1,10 @@
+global using System.ComponentModel.DataAnnotations;
+global using System.Reflection;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Mvc.Routing;
+global using Nullref.Timesheets.DataStorage.Services.Core;
+global using Nullref.Timesheets.WebsiteApi.Controllers;
+global using Nullref.Timesheets.WebsiteApi.Security;
+global using Swashbuckle.AspNetCore.Annotations;
+global using Xunit;

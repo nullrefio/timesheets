@@ -1,0 +1,7 @@
+node_modules/
+out/
+capture/out/
+capture/run.log
+public/clips/
+public/audio/
+remotion/props.json

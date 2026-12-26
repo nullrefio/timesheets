@@ -1,0 +1,23 @@
+<h1>Architecture</h1>
+<h2>Projects</h2>
+<table>
+<tr><th>Project</th><th>Role</th></tr>
+<tr><td><code>Domain.Types</code></td><td>Enums (<code>...Constants</code>, all starting at <code>Unknown = 0</code>) and permissions. No dependencies.</td></tr>
+<tr><td><code>Infrastructure</code></td><td>Cross-cutting code with no EF: password hashing, tokens, role permissions, money rounding, facility calendar, the pure pay calculator, CSV escaping.</td></tr>
+<tr><td><code>DataStorage</code></td><td>Entities, EF configurations, <code>DataContext</code>.</td></tr>
+<tr><td><code>DataStorage.Migrations</code></td><td>Migration context, <code>InitialCreate</code>, and the runner program.</td></tr>
+<tr><td><code>DataStorage.Services.Core</code></td><td>All business logic, one folder per feature.</td></tr>
+<tr><td><code>Integrations.Hirehub</code></td><td>Polls HireHub for placement changes.</td></tr>
+<tr><td><code>Integrations.Geolocation</code></td><td>Looks up a facility's coordinates from its ZIP code, for the clock-in geofence.</td></tr>
+<tr><td><code>Integrations.Ai</code></td><td>Reads a photographed paper timesheet with the Claude Messages API, when a key is configured.</td></tr>
+<tr><td><code>Integrations.Payments</code></td><td>Creates Stripe payment links and syncs invoices and payments to QuickBooks Online, each only when configured.</td></tr>
+<tr><td><code>WebsiteApi</code></td><td>REST controllers, middleware, rate limiting, the recurring-job host.</td></tr>
+<tr><td><code>Website</code></td><td>React single-page app.</td></tr>
+<tr><td><code>MockData</code> (+ harness)</td><td>Generates demo data through the real services.</td></tr>
+</table>
+<p>Dependency order: Domain.Types, Infrastructure, DataStorage, then Services.Core, then the Hirehub and Geolocation integrations, then WebsiteApi. Each has a test project beside it.</p>
+<h2>Request flow</h2>
+<p>A controller action sends one MediatR request. The request and its handler are <em>generated</em> from the service interface method marked <code>[QueryMethod]</code> or <code>[CommandMethod]</code>. The service authorises, reads or writes through <code>DataContext</code>, and returns a model. Controllers hold no logic, no database access and no error handling.</p>
+<pre>browser -> nginx -> API pipeline -> controller -> MediatR -> service -> DataContext -> PostgreSQL</pre>
+<h2>Deliberate deviations from the platform standard</h2>
+<p>These are recorded in the root <code>AGENTS.md</code> and must not be "fixed back": unique indexes declared fluently, money columns re-typed after the base model build, <code>DateOnly</code> for calendar dates, an invoice-number counter table instead of a sequence, no Hangfire (a hosted service runs the jobs), the default configuration chain in the API, grouped <code>Add...</code> registration methods, and test package versions that follow <code>Nullref.Common.Testing</code>.</p>

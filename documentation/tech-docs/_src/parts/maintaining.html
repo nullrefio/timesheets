@@ -1,0 +1,33 @@
+<h1>Maintaining and known gaps</h1>
+<h2>Working in the repository</h2>
+<ul>
+<li>Instructions live in <code>AGENTS.md</code> files, one per project. <code>CLAUDE.md</code> files are pointers only.</li>
+<li>Adding an enum value: append only, with an explicit number.</li>
+<li>Adding a permission: an enum value, then the role mapping in <code>RolePermissions</code>, then the controller attribute and the service check.</li>
+<li>Changing an API shape: run the API tests so <code>openapi.json</code> is rewritten, then <code>npm run api:types</code>, and commit both.</li>
+<li>Changing a pay rule: change <code>docs/pay-rules.md</code> and its worked example first.</li>
+</ul>
+<h2>Never verified</h2>
+<ul>
+<li>Any build or run on Windows, and <code>publish.bat</code>.</li>
+<li>Migrations and the demo seed against PostgreSQL; the invoice-number counter locking; unique indexes.</li>
+<li>The Docker files and nginx configuration.</li>
+<li>The live-API Playwright spec. The mocked spec proves the UI, not the wire contract.</li>
+<li>The HireHub poll against a live HireHub.</li>
+</ul>
+<h2>Known functional gaps</h2>
+<ul>
+<li>No mileage-rate table. Expenses cannot change after approval.</li>
+<li>Live email and text delivery has not been run against a real SES or Twilio account. No password reset yet.</li>
+<li>Rate-card overlap is checked in code, not by a database constraint.</li>
+<li>No scheduler package: one API instance runs the jobs. Rate limits are in memory.</li>
+<li>Receipts cannot be previewed in the UI.</li>
+<li>Nothing calls the placement endpoint yet; the recruiting platforms were not changed.</li>
+</ul>
+<h2>Choices worth knowing</h2>
+<ul>
+<li>PDFsharp-MigraDoc renders invoice PDFs, instead of the plan's two candidates, because it needs no native binaries.</li>
+<li>A counter table replaces the invoice sequence.</li>
+<li>A payroll export locks the weeks in the batch; it does not mark them paid.</li>
+<li>Test package versions follow <code>Nullref.Common.Testing</code>.</li>
+</ul>

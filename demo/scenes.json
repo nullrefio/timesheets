@@ -1,0 +1,18 @@
+{
+  "baseUrl": "https://timesheets.cc",
+  "publicUrl": "timesheets.cc",
+  "viewport": { "width": 1440, "height": 810, "deviceScaleFactor": 1.3333333 },
+  "fps": 30,
+  "tailHoldSeconds": 3,
+  "demoPassword": "Demo-pass-2026",
+  "personas": {
+    "admin": { "email": "admin@example.test", "label": "Admin" },
+    "billing": { "email": "billing@example.test", "label": "Billing" },
+    "payroll": { "email": "payroll@example.test", "label": "Payroll" },
+    "approver": { "email": "approver1@example.test", "label": "Facility approver" },
+    "clinician": { "email": "avery.dunmore@example.test", "label": null }
+  },
+  "guards": {
+    "forbiddenText": ["Demo-pass-2026", "localhost", "127.0.0.1"]
+  }
+}

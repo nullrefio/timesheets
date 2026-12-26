@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/artifacts/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Project Path="Nullref.Timesheets.DataStorage.Migrations/Nullref.Timesheets.DataStorage.Migrations.csproj" />
+  <Project Path="Nullref.Timesheets.DataStorage.Services.Core/Nullref.Timesheets.DataStorage.Services.Core.csproj" />
+  <Project Path="Nullref.Timesheets.DataStorage/Nullref.Timesheets.DataStorage.csproj" />
+  <Project Path="Nullref.Timesheets.Domain.Types/Nullref.Timesheets.Domain.Types.csproj" />
+  <Project Path="Nullref.Timesheets.DataStorage.Services.Core.Tests/Nullref.Timesheets.DataStorage.Services.Core.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.MockData/Nullref.Timesheets.MockData.csproj" />
+  <Project Path="Nullref.Timesheets.MockData.TestHarness/Nullref.Timesheets.MockData.TestHarness.csproj" />
+  <Project Path="Nullref.Timesheets.MockData.Tests/Nullref.Timesheets.MockData.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.Infrastructure.Tests/Nullref.Timesheets.Infrastructure.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Hirehub/Nullref.Timesheets.Integrations.Hirehub.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Hirehub.Tests/Nullref.Timesheets.Integrations.Hirehub.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Geolocation/Nullref.Timesheets.Integrations.Geolocation.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Geolocation.Tests/Nullref.Timesheets.Integrations.Geolocation.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Ai/Nullref.Timesheets.Integrations.Ai.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Ai.Tests/Nullref.Timesheets.Integrations.Ai.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Payments/Nullref.Timesheets.Integrations.Payments.csproj" />
+  <Project Path="Nullref.Timesheets.Integrations.Payments.Tests/Nullref.Timesheets.Integrations.Payments.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.Infrastructure/Nullref.Timesheets.Infrastructure.csproj" />
+  <Project Path="Nullref.Timesheets.WebsiteApi.ValidatorTests/Nullref.Timesheets.WebsiteApi.ValidatorTests.csproj" />
+  <Project Path="Nullref.Timesheets.WebsiteApi.Tests/Nullref.Timesheets.WebsiteApi.Tests.csproj" />
+  <Project Path="Nullref.Timesheets.WebsiteApi/Nullref.Timesheets.WebsiteApi.csproj" />
+</Solution>

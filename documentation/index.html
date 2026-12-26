@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timesheets: a tour</title>
+<style>
+  :root { --bg:#f6f7f9; --surface:#fff; --text:#1a2230; --muted:#505b6e; --border:#cfd5df; --accent:#1f5fbf; --soft:#eef0f4; --warn-bg:#fdecc8; --warn:#6b4600; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#11151c; --surface:#1a2029; --text:#e8ecf3; --muted:#aab3c2; --border:#394354; --accent:#6aa4ff; --soft:#232b37; --warn-bg:#473410; --warn:#ffe0a0; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header, main, footer { max-width: 54rem; margin: 0 auto; padding: 0 1rem; }
+  header { padding-top: 2.5rem; padding-bottom: 1rem; }
+  h1 { font-size: 2rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.35rem; margin: 2.5rem 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 .25rem; }
+  p, li { max-width: 46rem; }
+  .lead { color: var(--muted); font-size: 1.1rem; }
+  nav ol { columns: 2; padding-left: 1.2rem; }
+  a { color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .note { background: var(--warn-bg); color: var(--warn); border-radius: .5rem; padding: .75rem 1rem; margin: 1rem 0; }
+  table { border-collapse: collapse; width: 100%; background: var(--surface); }
+  th, td { border: 1px solid var(--border); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  footer { color: var(--muted); font-size: .9rem; padding-bottom: 3rem; }
+  @media (max-width: 40rem) { nav ol { columns: 1; } }
+  @media print { body { background:#fff; color:#000; } .card, table { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Timesheets</h1>
+  <p class="lead">Hours in, approved, invoiced and handed to payroll, without re-keying anything.</p>
+  <div class="note"><strong>Proof of concept.</strong> This tour describes what the system does. It has been built and tested, but not yet used with real clinicians or real money, and it works out <em>gross</em> amounts only: tax, withholding and payment happen elsewhere.</div>
+  <nav aria-label="Contents">
+    <ol>
+      <li><a href="#why">Why it exists</a></li>
+      <li><a href="#who">Who uses it</a></li>
+      <li><a href="#week">A clinician's week</a></li>
+      <li><a href="#approval">Approval</a></li>
+      <li><a href="#approver-tools">Approver tools</a></li>
+      <li><a href="#flags">Flags</a></li>
+      <li><a href="#credentials">Credentials</a></li>
+      <li><a href="#pay">How pay is worked out</a></li>
+      <li><a href="#corrections">Changes after approval</a></li>
+      <li><a href="#invoice">Invoices</a></li>
+      <li><a href="#payroll">Payroll export</a></li>
+      <li><a href="#placements">Placements from other systems</a></li>
+      <li><a href="#limits">What it does not do</a></li>
+    </ol>
+  </nav>
+</header>
+<main>
+
+<section id="why">
+<h2>Why it exists</h2>
+<p>A locum or travel clinician works shifts at a facility. Somebody has to record those hours, the facility has to agree them, the facility has to be billed at one set of rates and the clinician paid at another. Done on paper and spreadsheets, the same hours get typed three times and the three copies drift apart.</p>
+<p>Here the hours are entered once. Everything after that (the approved total, the invoice line, the payroll line) is calculated from that single record, so the invoice and the pay always agree with what was approved.</p>
+</section>
+
+<section id="who">
+<p><strong>The public home page</strong> shows the product the way people meet it: the approval email and text an approver receives, and a story of four messages (the Friday text to the clinician, the approval email, the confirmation, the invoice with its Pay button). Those messages are not pictures. The page asks the server for them, and the server fills the same templates that send the real messages with demonstration values, so the page cannot drift from the product. A calculator takes the visitor's own figures (clinicians, timesheets, minutes per timesheet, days to invoice, billing per clinician) and shows hours saved and cash brought forward with the formula beside the result; nothing is pre-filled. <em>See the inbox</em> signs in as the demo facility approver and opens the newest approval email.</p>
+<h2>Who uses it</h2>
+<table>
+<thead><tr><th>Role</th><th>What they do</th></tr></thead>
+<tbody>
+<tr><td>Clinician</td><td>Enters their own shifts and expenses on a phone, submits the week, asks for a correction if something was wrong.</td></tr>
+<tr><td>Facility approver</td><td>Approves or rejects the weeks of their own facility, from the app or from an emailed link without signing in. Can see invoices and bill rates, never pay rates.</td></tr>
+<tr><td>Account manager</td><td>Sets up facilities, clinicians, assignments and rate cards, watches every week, and can approve.</td></tr>
+<tr><td>Billing</td><td>Builds, issues, emails and voids invoices, records payments and exports to QuickBooks.</td></tr>
+<tr><td>Payroll</td><td>Builds and exports the payroll batch.</td></tr>
+<tr><td>Administrator</td><td>Everything, including people and passwords.</td></tr>
+<tr><td>Viewer</td><td>Read-only: weeks, assignments, rates, invoices and payroll.</td></tr>
+</tbody></table>
+<p>Each role sees only the pages it needs, and the system re-checks the role on every request, so taking a person's access away takes effect immediately.</p>
+</section>
+
+<section id="week">
+<h2>A clinician's week</h2>
+<div class="card">
+<ol>
+<li><strong>Start the week.</strong> The home page shows this week's assignment. One button opens the week.</li>
+<li><strong>Clock in and out (optional).</strong> On My week, the Time clock card has a large Clock in button. While you are clocked in it shows a running timer, with Start break and End break if you take an unpaid break. Clock out creates the shift for you: the start is when you clocked in, the end is when you clocked out, and the breaks you recorded are the unpaid break. If you had already entered a shift that starts within an hour of your clock-in, that shift is filled in instead of a second one being added. Your browser may ask to share your location; you can say no. A punch made far from the facility is still kept, and your approver can see where it was made. If you stay clocked in for more than 14 hours, or a planned shift started half an hour ago with no clock-in, you can be reminded by text if you have agreed to texts.</li>
+<li><strong>Upload the facility's paper timesheet (optional).</strong> On the timesheet page, Upload facility timesheet takes a PDF, JPG, PNG or HEIC file up to 10 MB and keeps it with the week as backup. When the scan can be read, Fill the week from this scan puts the hours it found into the grid as highlighted, unsaved rows beside the scan, with unclear cells marked. Check them, correct what is wrong and press Save week; nothing is saved before that, and a day that already has hours is left alone. A scan that cannot be read is still kept, and you type the hours beside it.</li>
+<li><strong>Enter shifts.</strong> The week grid has one row per day: type a start and end (7a, 7:30p, 19:00), press Enter to save the row, or save the whole week at once. An end earlier than the start means the shift runs into the next day, and it belongs to the day it started. Pick a shift pattern such as "Days 7a-7p", tick the days and apply it; copy last week, or repeat yesterday on today's row. Each shift also has an unpaid break and a kind (regular, on call, call-back, flat shift or flat day). The Detail tab keeps the one-shift-at-a-time form.</li>
+<li><strong>Add expenses.</strong> Mileage, travel, lodging, meals, other, each with optional receipt photos or PDFs (up to five per expense, 5 MB each). An expense can be marked as not billed to the facility. Mileage takes the miles and the trip; the amount comes from the mileage rate for that date. An expense over $75.00 needs a receipt before the week can be submitted, and a facility can set its own limits. After approval, an expense is changed or removed by asking for a correction, which the approver accepts; if it was already invoiced or paid, the change appears as a credit or an extra charge on the next invoice and payroll batch.</li>
+<li><strong>Submit.</strong> The system asks first, because after submitting the week is locked. To submit, tick "I certify these hours and expenses are accurate" and type your full name; it has to match the name on your profile. The signature, with the exact wording, the time and the address you signed from, is kept with the timesheet.</li>
+</ol>
+</div>
+<p><strong>My earnings</strong> shows a clinician their own gross pay: this week (a projection from the hours entered so far, overtime included, until the week is approved), the last payroll they were in, the year to date by kind of pay with stipends listed separately, the next pay date from the agency's pay schedule, and a row for each of the last 26 weeks that opens the timesheet. Only pay figures appear, never bill rates. Every figure is gross: tax and withholding belong to the payroll provider. Payroll staff enter the pay schedule (every week, every two weeks, or twice a month) under <em>Payroll settings</em>.</p>
+<p><strong>Facility home</strong> is the first page an approver sees. It shows what the facility was billed over the last twelve weeks, by week and by unit, the invoices still open (with a link to pay each one) and the last few paid, the clinicians on assignment today with whether their credentials are in order, expiring or need attention, and how many timesheets are waiting for approval and for how long. An approver with several facilities can pick one. It shows bill amounts only, never what clinicians are paid, and no credential documents or numbers. A unit's spend is the timesheet's bill shared across its units by hours worked.</p>
+<p>Times are always shown in the <em>facility's</em> time zone, with the zone named, so a clinician travelling across a time-zone line sees the same hours the facility sees. A week runs from the day the facility starts its week.</p>
+</section>
+
+<section id="approval">
+<h2>Approval</h2>
+<p>When a week is submitted the facility's approver is sent a private link. The link opens just that one timesheet; no account is needed. They approve it, or reject it with a reason that the clinician sees. A rejected week goes back to the clinician to fix and submit again. A facility can ask its approvers to sign: they then type their full name to approve, and that signature is kept too. Everyone who can see the timesheet can download its backup PDF (shifts, expenses, signatures and the approval trail), and the invoice email carries the backup for every timesheet on the invoice.</p>
+<p>Each link works once. After it is used, or after it expires, or if it was mistyped, the page says the same thing: <em>this link is not valid or has already been used</em>. That is on purpose: the page never reveals which links exist. If a week sits unanswered for two days, the approver is reminded with a fresh link.</p>
+<p>Approvers can also work from their queue inside the app. Every decision is written to a history that shows who, when, and whether it came through the emailed link.</p>
+<div class="note">Emails go out through the mail service the agency has connected (Amazon SES or SMTP) and texts through Twilio. Every message is also kept in the in-app <em>Messages</em> inbox, which is where a message lands when no service is connected, with a note of what became of it.</div>
+</section>
+
+<section id="approver-tools">
+<h2>Approver tools</h2>
+<p><strong>Approving several at once.</strong> On the approvals page, tick the timesheets and choose <em>Approve selected</em>. Each one is still checked, signed and recorded on its own, so the history and the clinician's message are the same as if you had opened it. A timesheet that cannot be approved stays ticked with the reason, and the others go through. Rejecting is always one at a time, with a reason.</p>
+<p><strong>Out of office.</strong> On your profile, choose a colleague who is also an approver, the facility (or all of yours) and the first and last day. During those days they are asked about your timesheets as well and can approve them. You can still approve too, and you can end the hand-over early.</p>
+<p><strong>Backups and reminders.</strong> Each facility's approvers can be marked as primary or backup. A new timesheet is sent to the primaries. If nobody has decided it after two days they are reminded every day; after four days the backups are asked too; after six days the account managers are told once.</p>
+<p><strong>Approving by text.</strong> A facility can switch on approving by text. The approval text then ends with "Reply YES to approve". A YES approves only when it comes from the approver's own number, that approver agreed to texts, and exactly one timesheet is waiting for them. If several are waiting, nothing is approved and the reply points to the approvals page. Facilities that ask approvers to sign with their name always approve in the app.</p>
+</section>
+
+<section id="flags">
+<h2>Flags for the approver</h2>
+<p>When a week is submitted, the system looks it over and flags what an approver may want to check: a shift longer than 16 hours, less than 8 hours between two shifts, a shift of 6 hours or more with no break, a day that runs well over the usual template, hours that overlap another assignment, a clock punch outside the facility's area, a credential that was cleared by staff, an expense over the facility's limit, and a holiday or weekend shift with no rate for it.</p>
+<p>Flags appear on the timesheet page under <em>Review</em>, as a count on the board and in lists, and as a filter (<em>Only timesheets with open flags</em>). Flags never stop anyone approving. <em>Acknowledge</em> records who looked, when, and an optional note. If the week is edited so the situation is gone, the flag goes; if it is still there, the acknowledgement stays. Clinicians do not see flags.</p>
+</section>
+
+<section id="credentials">
+<h2>Credentials</h2>
+<p>Licences and certificates (an RN licence, BLS, ACLS, a TB test) are kept for each clinician with their dates and a photo or PDF of the document. Staff mark a document as checked; a clinician who renews one adds the new date and file, and it waits for the next check.</p>
+<p>Each facility lists the credentials it requires, and an assignment can require more. A state licence only counts if it is for the facility's state. When a clinician submits a week, every day they worked must be covered by each required credential. If one had expired or was missing, the facility's setting decides: <strong>Block</strong> stops the submit and names the credential and the first day it did not cover; <strong>Warn</strong> lets the week through and shows the approver the gap. Staff with the right can clear a blocked week with a reason, which is kept on the timesheet's history.</p>
+<p>Clinicians are reminded 30, 14 and 7 days before a credential expires, and account managers get a summary of who was reminded. The Credentials page shows staff what is about to expire.</p>
+<h2>The Overview</h2>
+<p>The Overview page shows what the business is earning and where it is stuck. <strong>Margin</strong> is billed less paid, by facility, by clinician and by account manager; a click on any row opens the weeks behind it. <strong>Cash forecast</strong> places open invoices, approved weeks not yet invoiced and weeks still waiting for approval into the next 30, 60 and 90 days, using each facility's payment terms and how late it usually pays. <strong>Days to collect</strong> compares what is outstanding with the last 90 days of invoicing, for the business and for each facility. <strong>Revenue at risk</strong> lists the weeks that are late at each stage (not submitted, waiting more than two days, rejected, approved but not invoiced, overdue). <strong>Cycle time</strong> shows the median days from shift end to submitted, approved, invoiced and paid, week by week. <strong>Overtime exposure</strong> shows premium hours and flags assignments whose bill rate is missing or lower than the pay rate. <strong>Runway</strong> shows assignments ending soon with the hours and money at stake, and <strong>Credentials</strong> shows what expires within 30 days. Billing figures appear only for roles that can see bill rates, and pay figures only for roles that can see pay rates. Amounts for weeks still waiting for approval are estimates at the regular rate.</p>
+<p>Each assignment has an account manager, chosen on the Assignments page, and the Timesheets board can be filtered to one manager's assignments.</p>
+
+<h2>The Monday digest</h2>
+<p>On Monday at 7:00 in the agency's time zone, administrators get a one-page email about the week that just ended, with the same page attached as a PDF. It has the key figures (hours, billed, pay, margin, timesheets waiting, overdue invoices), the money held up at each stage and how much of it waits on facility approvers, the cash expected over the next 30, 60 and 90 days, the five best and five weakest facilities by margin over the last four weeks, and credentials about to expire. The figures are the ones on the Overview, and each person sees only what their role may see: Payroll gets pay but no billing figures. Account managers, Billing and Viewers can switch the digest on under <em>Notifications</em>, and an administrator can switch it off there. The same page has <em>Preview</em>, which shows what the digest would say right now, and <em>Send me one now</em>, which emails it to you immediately.</p>
+
+<h2>The audit trail</h2>
+<p>Administrators, Billing and Viewers can open <em>Audit trail</em> to see who did what, to what, when and from where, newest first. It brings together every approval, rejection and correction, every signature, every overtime rule change, every payment, and the changes that are recorded only there: rate cards added, changed or deleted, invoices issued or voided, payments entered or deleted by hand, payroll exports, accounts added or changed, and edits to assignments and facilities. Each entry shows the person, their role, the address the request came from and, for an edit, the value of each changed field before and after. Passwords are never recorded. Filter by the kind of record, the kind of entry, a name or words in the entry and a range of dates, and download the same rows as a CSV file (up to 10,000 at a time).</p>
+<p>A timesheet, an invoice and an assignment each have an <em>Audit trail</em> section that shows just their own entries; an assignment's also holds the changes to its rate cards. On an invoice, <em>Where from?</em> beside any line shows where it came from: the timesheet, the shifts, the rate card line that priced it, the overtime rule behind a premium line, and who approved and signed.</p>
+</section>
+
+<section id="pay">
+<h2>How pay is worked out</h2>
+<p>When a week is approved, the system works out the pay and the bill from the assignment's <em>rate card</em>. A rate card holds, for each kind of time, one rate the clinician is paid and one rate the facility is billed. Rates can change on a date; a week that straddles the change uses each rate for the days it applies.</p>
+<table>
+<thead><tr><th>Kind of time</th><th>How it is treated</th></tr></thead>
+<tbody>
+<tr><td>Regular</td><td>Hourly. Overtime is judged per the assignment's overtime rule.</td></tr>
+<tr><td>Overtime, double time</td><td>Paid at their own rate; if the card has none, 1.5 and 2 times Regular.</td></tr>
+<tr><td>Holiday</td><td>Time on a facility holiday is paid at the higher of the holiday rate and the rate it would otherwise earn.</td></tr>
+<tr><td>On call, call-back</td><td>Own hourly rates, outside every overtime threshold.</td></tr>
+<tr><td>Flat shift, flat day</td><td>A fixed amount per shift, or per day worked.</td></tr>
+<tr><td>Meals stipend, housing stipend, per diem</td><td>Allowances paid for each day with a worked shift, or for each week (prorated in a partial first or last week). Payroll marks them non-taxable. The rate card editor shows the federal GSA maximum for the facility's city and flags a stipend above it.</td></tr>
+</tbody></table>
+<h3>Overtime rules</h3>
+<ul>
+<li><strong>None</strong>, typical for contracted physicians (1099): hours are paid straight.</li>
+<li><strong>Weekly 40</strong>: hours beyond 40 in the facility's week are overtime. A shift that crosses the 40-hour line is split.</li>
+<li><strong>California daily</strong>: over 8 hours in a day is overtime, over 12 is double time, the seventh straight day shifts those bands down, and hours over 40 in the week that are not already overtime are overtime too.</li>
+<li><strong>Alaska daily</strong>: over 8 hours in a day, then over 40 in the week. There is no double time.</li>
+<li><strong>Colorado daily</strong>: over 12 hours in a day, over 12 hours of back-to-back shifts, then over 40 in the week.</li>
+<li><strong>Nevada daily</strong>: over 8 hours in a day when the hourly rate is under one and a half times the Nevada minimum wage; otherwise over 40 in the week.</li>
+<li><strong>Hospital 8/80</strong>: over 8 hours in a day, then over 80 hours in a 14-day period that starts on a date set on the assignment.</li>
+</ul>
+<p>A new assignment starts with the rule for its facility's state, and any change to it needs a reason that is kept with the assignment. The Pay rules page lists every rule with a worked example.</p>
+<p>Amounts are rounded to the cent line by line, half away from zero, so the lines always add up to the total shown. The rules and thirty-four worked examples are written down in <code>docs/pay-rules.md</code>, and every example is an automated test.</p>
+</section>
+
+<section id="corrections">
+<h2>Changes after approval</h2>
+<p>An approved week cannot simply be edited. The clinician asks for a correction: a changed shift, an added shift, or a removal, with a reason. The approver accepts or rejects it, and the request can be withdrawn until then.</p>
+<p>If the week was already invoiced or paid, the accepted correction does not rewrite history. It produces a <em>credit</em> (less time) or a <em>debit</em> (more time) for the difference, which lands on the next invoice and the next payroll batch, so every issued invoice stays exactly as it was sent.</p>
+</section>
+
+<section id="invoice">
+<h2>Invoices</h2>
+<p>Billing picks a facility and a period and the system builds a <em>draft</em> from every approved, not-yet-invoiced week, one line per kind of time plus billable expenses. A draft is a snapshot: it can be rebuilt, or deleted, as often as needed.</p>
+<p>Issuing is the one-way step. It gives the invoice the next number (<code>INV-2026-00001</code>, no gaps), marks those weeks invoiced, and fixes the PDF. If something changed after the draft was built, the system refuses to issue and asks for a rebuild, so an invoice never goes out showing numbers that no longer match. A voided invoice keeps its number; its weeks return to the pool and the next invoice gets the next number. Issuing emails the invoice as a PDF to the facility's billing contacts, with the timesheet backup attached, and includes a link to pay online by card or bank transfer when online payments are set up. Contacts are managed under Settings, Billing contacts, where each can be a main recipient, a copy, or a separate recipient.</p>
+<p><strong>Payments.</strong> Billing records each payment against the invoice with its date, amount, method (check, ACH, wire, card or other) and reference. Part payments are fine: the invoice shows the amount paid to date and the amount due, and it becomes paid when the total reaches the invoice amount. Online payments arrive on their own and are recorded the same way. A payment entered by hand can be deleted; one that arrived online cannot. An invoice with payments cannot be voided.</p>
+<p><strong>Reminders.</strong> Unpaid invoices get a friendly reminder before the due date, on it, and then at set intervals after it. A facility can opt out of reminders on its billing settings.</p>
+<p><strong>QuickBooks.</strong> Invoices and payments can be exported for a date range as a QuickBooks Online CSV or a QuickBooks Desktop IIF file, or kept in step automatically when a QuickBooks Online connection is configured.</p>
+</section>
+
+<section id="payroll">
+<h2>Payroll export</h2>
+<p>Payroll builds a batch for a pay period from approved weeks that have not already been exported: gross hours and gross amounts per clinician, with corrections and credits as separate lines. Exporting locks the batch and produces a CSV. Spreadsheet formula characters in names or notes are neutralised so the file is safe to open in Excel.</p>
+<p><strong>Choosing the file.</strong> <em>Export</em> on a batch opens a dialog. Pick a layout, see the first 20 rows exactly as the file will be written, read any warnings, then download. Three layouts are built in:</p>
+<table>
+<thead><tr><th>Layout</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>ADP Workforce Now</td><td>W-2 clinicians only, one row each, in ADP's paydata import format: regular and overtime hours, coded hours (double time, holiday, on call, call back) and coded earnings (flat pay, stipends, expense reimbursements). Needs the company code, a code for each kind of pay and each clinician's ADP file number.</td></tr>
+<tr><td>Contractor bills</td><td>1099 contractors only: one bill per contractor with a row per line, for QuickBooks Online's bill import.</td></tr>
+<tr><td>Generic CSV</td><td>Every line of the batch with names, rates and amounts.</td></tr>
+</tbody>
+</table>
+<p>The company code, the code for each kind of pay, the bill accounts and the ADP file numbers are kept on the <em>Payroll settings</em> page, which starts with sensible codes. If something is missing the dialog names it (for example the clinicians with no file number) and the file is not written; nothing is locked until the file can be written. An exported batch can be downloaded again in any layout.</p>
+</section>
+
+<section id="placements">
+<h2>Placements from other systems</h2>
+<p>When a placement is made in the recruiting systems (HireHub or another platform), a <em>draft</em> assignment can appear here with the clinician, facility and dates already filled in, and a note saying where it came from. Staff add the rate card and overtime rule and make it active. Later extensions, early ends and cancellations on the recruiting side follow through automatically while no timesheet is in the way.</p>
+<div class="note">A recruiting system sends a placement to the placement address with the integration key. Until one is pointed at it, staff create assignments by hand.</div>
+</section>
+
+<section id="limits">
+<h2>What it does not do</h2>
+<ul>
+<li>No tax, withholding, benefits or net pay. Gross amounts only.</li>
+<li>Overtime presets cover no overtime, weekly over 40, California, Alaska, Colorado and Nevada daily rules, and 8/80. A state not on that list uses the closest preset the agency picks, and the pay rules page says which rule each preset applies.</li>
+</ul>
+</section>
+</main>
+<footer>
+  <p>Proof of concept. Technical documentation for developers is in <a href="tech-docs/index.html">tech-docs</a>.</p>
+</footer>
+</body>
+</html>

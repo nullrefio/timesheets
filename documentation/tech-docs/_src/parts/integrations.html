@@ -1,0 +1,29 @@
+<h1>Integrations</h1>
+<p>Placements made on another platform arrive as <strong>draft assignments</strong>. There are two halves.</p>
+<h2>Create</h2>
+<p><code>POST /api/v1/integration/placement</code> with header <code>X-Integration-Key</code>. The body carries source, reference, clinician email, facility reference, start and end date, title and a cancelled flag. The call is idempotent on source plus reference and answers Created, Updated, Unchanged or Skipped with a reason code.</p>
+<ul>
+<li>It never creates clinicians or facilities. The clinician is matched by email, the facility by its external source and reference.</li>
+<li>The assignment is a Draft with no rate card and overtime rule None. Staff must add rates and activate it.</li>
+<li>Skip reasons: <code>clinician_unknown</code>, <code>facility_unknown</code>, <code>cancelled_before_import</code>, <code>not_imported</code>, <code>assignment_closed</code>, <code>has_timesheets</code>, <code>timesheets_outside_dates</code>.</li>
+</ul>
+<h2>Keep up to date</h2>
+<p><code>HirehubPlacementSyncJob</code> runs every 15 minutes and reads HireHub's change feed (a plain HTTP client; the pinned package has no assignments call). It applies extensions, early ends and cancellations to assignments already imported, and never throws on a HireHub failure. It is off until <code>Hirehub:Enabled</code>, a base URL and a token are set.</p>
+<div class="note">The feed carries no facility, so assignments are created through the placement endpoint, which gives each new assignment the overtime rule of its facility's state.</div>
+<h1>GSA per diem</h1>
+<p>The federal lodging and meals maximums behind the rate card editor's stipend hint. <code>GsaRefreshJob</code> runs on Mondays at 04:30 UTC and, when <code>Gsa__ApiKey</code> is set, asks the GSA Per Diem API (<code>GET /travel/perdiem/v2/rates/city/{city}/state/{ST}/year/{fiscal year}</code>, key in the <code>x-api-key</code> header) for every facility city for the current and the next fiscal year. It stores the places GSA names in <code>gsa_per_diem</code>; a city GSA gives only the standard rate for is left to the standard rate. A failed call is logged and tried again the next week; the snapshot and the stored rows keep answering.</p>
+<h1>Paper timesheet reader</h1>
+<p>A clinician can upload a photo or PDF of the facility's paper timesheet. The scan is always stored with the week. When <code>Ai__ApiKey</code> is set, the scan is also sent to the Claude Messages API (<code>POST /v1/messages</code>, model <code>Ai__Model</code>, <code>claude-sonnet-5-5</code> by default) with the image or PDF and one forced tool, <code>record_timesheet</code>, whose input schema lists the dates, start and end times, break, unit, a confidence per row and the fields it was unsure of, plus the signer's name.</p>
+<ul>
+<li>The answer is validated before anything is stored or shown: valid JSON, only the expected fields, dates inside the week, 24-hour times, break 0 to 720 minutes, confidence 0 to 1. A malformed answer is rejected whole and the scan is kept with its status set to Failed.</li>
+<li>The suggestions open in the week grid as unsaved, highlighted rows with doubtful cells marked, beside the scan. A day that already has hours is never overwritten, and nothing becomes a shift until the clinician presses Save week.</li>
+<li>HEIC photos and images over 5 MB are stored but not sent (the API does not accept them). Without a key the scan is stored and the clinician types the hours beside it.</li>
+<li>Settings: <code>Ai__ApiKey</code>, <code>Ai__Model</code>, <code>Ai__BaseUrl</code> and <code>Ai__TimeoutSeconds</code>. The scan, including any personal details on it, is sent to the provider only when the key is set.</li>
+</ul>
+<h1>Geolocation</h1>
+<p>A facility has coordinates and a geofence radius (<code>geofence_meters</code>, 300 by default); a clock punch made farther away is kept and flagged. Coordinates are typed in through the facility API, or looked up from the postal code when a facility is saved without them and the geolocation API is configured.</p>
+<ul>
+<li>Set <code>Geolocation__Enabled</code>, <code>Geolocation__BaseUrl</code> and <code>Geolocation__ApiToken</code>. The client is the <code>Nullref.Geolocation.ApiGateway.ApiClient</code> package; the lookup calls its <code>ZipAsync</code> and sends the token as a bearer token.</li>
+<li>A ZIP code is a coarse place (the centre of the area), so a tight fence needs the facility's own coordinates; typed coordinates are never overwritten by a lookup.</li>
+<li>With the integration off, or when a lookup fails, the facility is saved without coordinates and its punches are recorded as having no geofence.</li>
+</ul>

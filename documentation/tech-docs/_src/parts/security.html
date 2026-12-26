@@ -1,0 +1,28 @@
+<h1>Security</h1>
+<h2>Authentication and roles</h2>
+<p>Passwords are hashed by <code>PasswordHasher</code> under a password policy. A JWT carries the user id, email, one role and a security stamp. Permissions and facility scope are re-read from the database on every request, so removing a role takes effect immediately. The stamp changes whenever the password, role or active flag changes, and a token with an old stamp gets 401, so changing a password signs out every other device. Accounts are created by invitation (a link valid for 7 days) or with an Admin-set password; a forgotten password is reset from an emailed link valid for 60 minutes; clinicians and approvers can also sign in from a one-time link valid for 15 minutes. Those tokens are random, stored only as hashes, work once, and a newer one retires the older ones. Five wrong passwords lock the account for 15 minutes and email the person; an Admin can unlock it. Recovery requests are limited to three messages an hour per person and answer the same whether or not the address has an account.</p>
+<table>
+<tr><th>Role</th><th>Can</th></tr>
+<tr><td>Clinician</td><td>Enter their own time and expenses; see their own assignments and pay rates.</td></tr>
+<tr><td>Approver</td><td>Approve timesheets at their facilities; see bill rates and non-draft invoices there.</td></tr>
+<tr><td>AccountManager</td><td>Manage facilities, clinicians, assignments and rate cards; approve timesheets.</td></tr>
+<tr><td>Billing</td><td>Manage invoices.</td></tr>
+<tr><td>Payroll</td><td>Manage payroll batches.</td></tr>
+<tr><td>Viewer</td><td>Read-only.</td></tr>
+<tr><td>Admin</td><td>Everything.</td></tr>
+</table>
+<h2>Anonymous endpoints</h2>
+<p>Exactly thirteen: login, the approval-link actions, the integration placement call, and the password-reset, invitation and sign-in-link requests and redemptions. A test pins that count. Each is rate limited per client address.</p>
+<h2>Approval links</h2>
+<p>The token is a bearer credential in the URL path. Only its hash is stored. Unknown, used, expired and deactivated-approver tokens all return the same 404. Request logs redact the path in the API, and nginx redacts it in its own logs and sends <code>Referrer-Policy: no-referrer</code>. A link must only travel over HTTPS.</p>
+<h2>Integration key</h2>
+<p>The placement endpoint answers 404 until <code>Integration:ApiKey</code> (32 or more characters) is set, 401 for a wrong key, and compares SHA-256 hashes in constant time.</p>
+<h2>Other controls</h2>
+<ul>
+<li>Receipts: PDF, JPEG or PNG only, decided by the file's first bytes; 5 MB and at most 5 per expense.</li>
+<li>Scans of the facility's paper timesheet: PDF, JPEG, PNG or HEIC only, decided by the file's first bytes; 10 MB and at most 10 per week. What a reader returns is checked against a strict schema and the week before it is shown, and it only ever fills unsaved suggestions.</li>
+<li>CSV output passes free text through <code>CsvFormat.Text</code>, so a leading <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> cannot run as a formula.</li>
+<li>The host refuses to start without a signing key of 32+ characters, issuer, audience and connection string.</li>
+<li>Security headers are set by the API and by nginx.</li>
+</ul>
+<div class="note">The API trusts <code>X-Forwarded-For</code> and rate limits in memory. The proxy must be the only way in, and only one API instance is supported.</div>

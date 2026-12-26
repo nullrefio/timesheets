@@ -1,0 +1,19 @@
+<h1>Testing</h1>
+<table>
+<tr><th>Project</th><th>What it proves</th></tr>
+<tr><td><code>Infrastructure.Tests</code></td><td>The 17 pay-rule examples, ledger deltas, calendar, CSV, tokens, passwords, permissions. Pure, no database.</td></tr>
+<tr><td><code>Services.Core.Tests</code></td><td>The real service graph over an InMemory database: approval, links, invoices, payroll, placement import, cron reader.</td></tr>
+<tr><td><code>WebsiteApi.Tests</code></td><td>The real <code>Program</code> over HTTP with in-memory data; the anonymous-endpoint count; the OpenAPI contract file.</td></tr>
+<tr><td><code>WebsiteApi.ValidatorTests</code></td><td>Reflection conventions: model names, response-model setters, service interface shape, permission attributes.</td></tr>
+<tr><td><code>Integrations.Hirehub.Tests</code></td><td>Feed paging and change application with a stubbed HTTP handler.</td></tr>
+<tr><td><code>Integrations.Payments.Tests</code></td><td>Stripe payment link and QuickBooks sync requests against stubbed HTTP handlers.</td></tr>
+<tr><td><code>MockData.Tests</code></td><td>The shape of the generated demo data.</td></tr>
+<tr><td>Website unit tests</td><td>28 Vitest tests: formatting, API client, query client, status badge, route guard.</td></tr>
+<tr><td>Website Playwright</td><td>8 mocked flows in Chromium against a hand-written fake API. A live-API spec exists and has never been run.</td></tr>
+</table>
+<h2>Commands</h2>
+<pre>dotnet build Nullref.Timesheets.slnx
+dotnet test Nullref.Timesheets.slnx
+cd src/Nullref.Timesheets.Website &amp;&amp; npm run verify</pre>
+<p>At the last run, 293 .NET tests passed.</p>
+<div class="note">InMemory does not enforce transactions, row locks or unique indexes. The invoice-number counter, the issue transaction and every index are untested until the same flows run once against PostgreSQL.</div>

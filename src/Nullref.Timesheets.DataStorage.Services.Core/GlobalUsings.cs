@@ -1,0 +1,14 @@
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using Nullref.Analyzers.CommandQueryGenerator;
+global using Nullref.Common.Caching;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.EFFunctional;
+global using Nullref.Common.Logging;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Attributes;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.Common.TextToQuery;
+global using Nullref.Timesheets.Domain.Types;
+global using Nullref.Timesheets.Infrastructure;
+global using DbEntity = Nullref.Timesheets.DataStorage.Entity;

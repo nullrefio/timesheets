@@ -1,0 +1,19 @@
+<h1>Timesheets: technical documentation</h1>
+<p>Nullref.Timesheets captures clinician time, routes it through approval, and produces invoices and payroll export files for locums and travel assignments. It calculates <strong>gross hours and amounts only</strong>: tax, withholding and payment belong to the payroll provider and the accounting system.</p>
+<div class="note">This is a proof of concept. It has been built and tested in a Linux container only. It has never run on Windows or against PostgreSQL. <a href="maintaining.html">Maintaining and known gaps</a> lists exactly what has and has not been verified.</div>
+<h2>Where to start</h2>
+<table>
+<tr><th>If you want to</th><th>Read</th></tr>
+<tr><td>See how the projects fit together</td><td><a href="architecture.html">Architecture</a></td></tr>
+<tr><td>Understand the tables</td><td><a href="data-layer.html">Data layer</a></td></tr>
+<tr><td>Understand how business rules are written and authorised</td><td><a href="service-layer.html">Service layer</a></td></tr>
+<tr><td>Check how pay is calculated</td><td><a href="pay-engine.html">Pay engine</a></td></tr>
+<tr><td>Call the API</td><td><a href="api.html">REST API</a></td></tr>
+<tr><td>Change the website</td><td><a href="web-app.html">Website</a></td></tr>
+<tr><td>Review security decisions</td><td><a href="security.html">Security</a></td></tr>
+<tr><td>Connect another platform</td><td><a href="integrations.html">Integrations</a></td></tr>
+<tr><td>Run the tests</td><td><a href="testing.html">Testing</a></td></tr>
+<tr><td>Deploy</td><td><a href="deployment.html">Deployment</a></td></tr>
+</table>
+<h2>Stack</h2>
+<p>.NET 10, EF Core and PostgreSQL; MediatR for CQRS; Nullref.* platform packages. The website is React 18, Vite and TypeScript. The governing references are the platform standard (<code>standards.md</code>). The in-repo source of truth is the <code>AGENTS.md</code> file in each project; these pages summarise them and can be out of date. When they disagree, the <code>AGENTS.md</code> file and the code win.</p>

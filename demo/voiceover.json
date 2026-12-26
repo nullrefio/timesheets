@@ -1,0 +1,153 @@
+{
+ "voice": "Kore",
+ "stylePrompt": "Read for a professional business video.",
+ "model": "gemini-3.1-flash-tts-preview",
+ "project": "cosmic-dialect-512206-p1",
+ "aliases": {
+  "timesheets.cc": "timesheets dot C C",
+  "gross": "gross"
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "section": "",
+   "secs": 6,
+   "line": "Every hour counted once. Timesheets bills and pays from the same record.",
+   "caption": "Every hour counted once",
+   "cardTitle": "Every hour counted once.",
+   "cardSub": "Billed and paid from the same record."
+  },
+  {
+   "id": "s2",
+   "section": "Record",
+   "secs": 9,
+   "line": "Clinicians record shifts and expenses as they work, on a week view built for a phone.",
+   "caption": "Record the week as it happens"
+  },
+  {
+   "id": "s3",
+   "section": "Record",
+   "secs": 8,
+   "line": "And they see their own gross pay, with this week projected before it is even approved.",
+   "caption": "Clinicians see their own pay"
+  },
+  {
+   "id": "s4",
+   "section": "Approve",
+   "secs": 9,
+   "line": "Approvers get the hours as an email or a text, with a private link that works once.",
+   "caption": "Approve from an email or a text"
+  },
+  {
+   "id": "s5",
+   "section": "Approve",
+   "secs": 9,
+   "line": "The message lands in the inbox too, so every message is on the record.",
+   "caption": "Every message is on the record"
+  },
+  {
+   "id": "s6",
+   "section": "Approve",
+   "secs": 8,
+   "line": "Or work the queue, and approve several weeks at once.",
+   "caption": "Approve one, or many"
+  },
+  {
+   "id": "s7",
+   "section": "Pay",
+   "secs": 8,
+   "line": "Staff see every timesheet by status, from draft to invoiced.",
+   "caption": "Every timesheet, by status"
+  },
+  {
+   "id": "s8",
+   "section": "Pay",
+   "secs": 10,
+   "line": "Approved time becomes pay lines, with overtime, holiday and flat rates applied by written rules.",
+   "caption": "Overtime rules applied the same way"
+  },
+  {
+   "id": "s9",
+   "section": "Invoice",
+   "secs": 8,
+   "line": "The same lines become the facility invoice, with a gap-free number.",
+   "caption": "Invoices from approved time"
+  },
+  {
+   "id": "s10",
+   "section": "Invoice",
+   "secs": 9,
+   "line": "Each line traces back to the shifts it came from, and a PDF goes to the facility.",
+   "caption": "Every line traces to its shifts"
+  },
+  {
+   "id": "s11",
+   "section": "Pay",
+   "secs": 8,
+   "line": "Payroll exports the same approved lines at the pay rate, ready for the payroll provider.",
+   "caption": "Payroll export from the same record"
+  },
+  {
+   "id": "s12",
+   "section": "Insight",
+   "secs": 10,
+   "line": "Owners see margin, cash and what is stuck waiting, before it becomes a late invoice.",
+   "caption": "Margin, cash and what is stuck"
+  },
+  {
+   "id": "s13",
+   "section": "Insight",
+   "secs": 8,
+   "line": "Facilities get their own home: spend, open invoices, and who is cleared to work.",
+   "caption": "A home page for each facility"
+  },
+  {
+   "id": "s14",
+   "section": "Trust",
+   "secs": 8,
+   "line": "Every change to rates, rules and approved time lands in an audit trail.",
+   "caption": "Nothing changes without a record"
+  },
+  {
+   "id": "s15",
+   "section": "Trust",
+   "secs": 8,
+   "line": "The pay rules are published, and every worked example is a test.",
+   "caption": "Pay rules, written down"
+  },
+  {
+   "id": "s16",
+   "section": "",
+   "secs": 5,
+   "line": "Timesheets. Try the live demo at timesheets dot c c.",
+   "caption": "timesheets.cc",
+   "cardTitle": "timesheets.cc",
+   "cardSub": "Timesheets for locums and travel assignments"
+  }
+ ],
+ "cuts": {
+  "Walkthrough": {
+   "w": 1920,
+   "h": 1080,
+   "key": "line",
+   "scenes": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16"
+   ]
+  }
+ }
+}

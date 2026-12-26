@@ -1,0 +1,10 @@
+# Runtime-only image for the demo data generator (Nullref.Timesheets.MockData.TestHarness). Only the `demo` compose profile uses it.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# Invoice PDFs: PDFsharp has no font fallback on Linux, and the aspnet image ships no fonts. The generator renders invoice PDFs
+# through InvoicePdfRenderer, which looks for Liberation or DejaVu; without one the seed fails.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . .
+ENTRYPOINT ["dotnet", "Nullref.Timesheets.MockData.TestHarness.dll"]

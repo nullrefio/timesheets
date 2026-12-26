@@ -1,0 +1,98 @@
+# Nullref.Timesheets on one Docker host: postgres, a one-off migrate, the API, and nginx serving the website.
+# Build context folders (api/, migrations/, seed/, site/) are produced by publish.bat. Settings come from .env (see .env.example).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: timesheets
+      POSTGRES_USER: timesheets
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U timesheets"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-off: applies EF Core migrations then exits. The API never migrates, and waits for this to succeed.
+  migrate:
+    build:
+      context: ./migrations
+      dockerfile: ../Dockerfile.migrations
+    environment:
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=timesheets;Username=timesheets;Password=${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Demo data. Never started by a plain `docker compose up`; run it with
+  # `docker compose --profile demo run --rm --build seed`. WARNING: it ERASES all data in the database first,
+  # so never run it against a database you want to keep.
+  seed:
+    profiles: ["demo"]
+    build:
+      context: ./seed
+      dockerfile: ../Dockerfile.seed
+    environment:
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=timesheets;Username=timesheets;Password=${POSTGRES_PASSWORD}
+      # The approval and text-reply links stored in the demo messages use the real site address, not localhost.
+      ApprovalLink__WebsiteBaseUrl: ${SITE_BASE_URL:?set SITE_BASE_URL in .env}
+      Notification__ShortLinkBaseUrl: ${SITE_BASE_URL:?set SITE_BASE_URL in .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    build:
+      context: ./api
+      dockerfile: ../Dockerfile.api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=timesheets;Username=timesheets;Password=${POSTGRES_PASSWORD}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY (32+ characters) in .env}
+      # Where approvers land from the emailed link; the page is /approve/<token> on the site.
+      ApprovalLink__WebsiteBaseUrl: ${SITE_BASE_URL:?set SITE_BASE_URL in .env}
+      Invoice__AgencyName: ${INVOICE_AGENCY_NAME:-Your Agency Name}
+      Invoice__RemitTo: ${INVOICE_REMIT_TO:-Remit payment to the address above, quoting the invoice number.}
+      # Empty or shorter than 32 characters keeps POST /api/v1/integration/placement off (404).
+      Integration__ApiKey: ${INTEGRATION_API_KEY:-}
+      # HireHub change poll. Off until enabled and given a token.
+      Hirehub__Enabled: ${HIREHUB_ENABLED:-false}
+      Hirehub__BaseUrl: ${HIREHUB_BASE_URL:-}
+      Hirehub__ApiToken: ${HIREHUB_API_TOKEN:-}
+      # GSA Per Diem API key (api.data.gov). Without it the federal maximums come from the built-in snapshot and the gsa_per_diem table.
+      Gsa__ApiKey: ${GSA_API_KEY:-}
+      # Email and texts. Capture stores every message in the inbox and sends nothing; Live also hands them to the providers below.
+      Notification__Mode: ${NOTIFICATION_MODE:-Capture}
+      Notification__ShortLinkBaseUrl: ${SITE_BASE_URL:?set SITE_BASE_URL in .env}
+      Notification__Smtp__Host: ${SMTP_HOST:-}
+      Notification__Smtp__Port: ${SMTP_PORT:-587}
+      Notification__Smtp__Username: ${SMTP_USERNAME:-}
+      Notification__Smtp__Password: ${SMTP_PASSWORD:-}
+      Notification__Smtp__FromAddress: ${SMTP_FROM_ADDRESS:-}
+      Notification__Twilio__AccountSid: ${TWILIO_ACCOUNT_SID:-}
+      Notification__Twilio__AuthToken: ${TWILIO_AUTH_TOKEN:-}
+      Notification__Twilio__FromNumber: ${TWILIO_FROM_NUMBER:-}
+      Notification__Twilio__StatusCallbackUrl: ${TWILIO_STATUS_CALLBACK_URL:-}
+      # Exactly one API instance may run jobs (no leader election). Set false on any second instance.
+      RecurringJobs__Enabled: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

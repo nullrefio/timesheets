@@ -1,0 +1,5 @@
+# Runtime-only image: runs the already published migrations executable against ConnectionStrings__Default, then exits.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY . .
+ENTRYPOINT ["dotnet", "Nullref.Timesheets.DataStorage.Migrations.dll"]

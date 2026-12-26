@@ -1,0 +1,26 @@
+<h1>Data layer</h1>
+<h2>Entities</h2>
+<p>Forty-one entities, in <code>DataStorage/Entity</code>: <code>AppUser</code>, <code>Clinician</code>, <code>Facility</code>, <code>FacilityApprover</code>, <code>Holiday</code>, <code>Assignment</code>, <code>RateCard</code>, <code>RateLine</code>, <code>Timesheet</code>, <code>ShiftEntry</code>, <code>ShiftTemplate</code>, <code>Expense</code>, <code>ExpenseReceipt</code>, <code>ExpensePolicy</code>, <code>MileageRate</code>, <code>CalculatedLine</code>, <code>ApprovalEvent</code>, <code>TimesheetAttestation</code>, <code>ClockPunch</code>, <code>TimesheetDocument</code>, <code>ApprovalLink</code>, <code>Invoice</code>, <code>InvoiceLine</code>, <code>InvoiceNumberCounter</code>, <code>PayrollBatch</code>, <code>PayrollBatchLine</code>, <code>StateOvertimeDefault</code>, <code>OvertimeWageSetting</code>, <code>AssignmentRuleChange</code>, <code>GsaPerDiem</code>, <code>CredentialType</code>, <code>ClinicianCredential</code>, <code>CredentialRequirement</code>, <code>ApproverDelegation</code>, <code>TimesheetFlag</code>, <code>PayrollExportSetting</code>, <code>PayrollCodeMap</code>, <code>InvoicePayment</code>, <code>FacilityBillingContact</code>, <code>AccountingConnection</code>, <code>AuditEvent</code>. The full column list is in <code>DataStorage/SCHEMA.md</code>.</p>
+<h2>Conventions</h2>
+<ul>
+<li>Physical names are snake_case. Lazy loading is off, so every navigation needs an explicit <code>Include</code>.</li>
+<li>Enums are int-backed with explicit values and are only ever appended.</li>
+<li>Calendar dates (assignment dates, week start, holidays, invoice period) are <code>DateOnly</code>. Instants are UTC <code>DateTime</code>. Models use NodaTime types.</li>
+<li>Money is <code>numeric(12,2)</code> USD only; hours are <code>numeric(18,4)</code>. Rounding is half away from zero per line.</li>
+<li>Relationships live in <code>Configuration/*Configuration.cs</code>, not on the entities.</li>
+<li>Every text column uses the case-insensitive collation <code>ci_collation</code>. Searches collate the column to <code>"C"</code> and use <code>ILIKE</code>.</li>
+<li><code>timesheet.paid_minutes</code>, <code>timesheet.bill_total</code> and <code>invoice.total</code> are stored totals, recomputed inside every save for each timesheet or invoice touched, so lists sort and sum on them without loading entries. Indexes support the list filters: timesheet status and week, invoice facility and period, invoice status and issue date.</li>
+</ul>
+<h2>Rules that protect history</h2>
+<ul>
+<li><code>ApprovalEvent</code> is append-only: who decided, when, whether through a link, and the reason.</li>
+<li><code>ShiftTemplate</code> is a named shift pattern on an assignment ("Days 7a-7p"): a local start as minutes after midnight, a wall-clock length, a break, a shift type and an optional unit. <code>Facility.DefaultBreakMinutes</code> is the break a new grid row starts with.</li>
+<li><code>Assignment.AccountManagerUserId</code> (<code>assignment.account_manager_user_id</code>, nullable, indexed, foreign key to <code>AppUser</code>, restrict) names the account manager responsible for the placement.</li>
+<li><code>AuditEvent</code> (<code>audit_event</code>) is the append-only record of a change that has no history table of its own: a rate card added, changed or deleted, an invoice issued or voided, a payment entered or deleted by hand, a payroll export, an account added or changed, an assignment or facility edited. It keeps the actor's name and role at the time, the request's IP address, a one-line summary and a JSON list of the fields that changed with their values before and after. Actor and record ids are bare Guids with no foreign key, so the entry outlives both. Approvals, signatures, overtime rule changes and payments reported by the payment provider stay in their own tables and are read in place.</li>
+<li>An approved <code>ShiftEntry</code> is never edited. A correction is a new row pointing at the entry it replaces (<code>AdjustsEntryId</code>), or a void.</li>
+<li><code>InvoiceLine</code> and <code>PayrollBatchLine</code> are ledgers of what was billed and paid. A later correction is the difference between a recalculation and the ledger.</li>
+<li>Actor and ledger columns that must outlive their row are plain Guids with no foreign key.</li>
+</ul>
+<h2>Invoice numbers</h2>
+<p><code>INV-{year}-{sequence:D5}</code>, taken from a row in <code>invoice_number_counter</code> that is incremented under a row lock inside the issuing transaction. A database sequence would skip numbers when a transaction rolls back, which contradicts gap-free numbering. A voided invoice keeps its number.</p>
+<div class="note">Unverified: the migration <code>InitialCreate</code> was scaffolded by <code>dotnet ef</code> and its SQL has never been executed. The counter's locking and the unique indexes are not exercised by the InMemory tests.</div>

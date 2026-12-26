@@ -1,0 +1,10 @@
+global using System.ComponentModel.DataAnnotations;
+global using MediatR;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Mvc;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.Timesheets.Domain.Types;
+global using Nullref.Timesheets.Infrastructure;
+global using Nullref.Timesheets.WebsiteApi.Security;
+global using Swashbuckle.AspNetCore.Annotations;
