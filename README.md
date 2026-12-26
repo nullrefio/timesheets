@@ -4,21 +4,23 @@
 
 **Every hour counted once. Billed and paid from the same record.**
 
-Time capture, approval, invoicing and payroll export for locum and travel assignments.
+A full-stack platform for time capture, approval, invoicing and payroll export for locum and travel clinician assignments.
 
-[**Live demo: timesheets.cc**](https://timesheets.cc)
+[**▶ Watch the demo (2 min)**](https://timesheets.cc/demo/demo.mp4) &nbsp;·&nbsp; [**Try it live**](https://timesheets.cc) &nbsp;·&nbsp; [**Engineering highlights**](#engineering-highlights)
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![React 18](https://img.shields.io/badge/React-18-149ECA) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-EF%20Core-4169E1) ![Status](https://img.shields.io/badge/status-proof%20of%20concept-orange)
 
-<img src="docs/images/home.jpg" alt="Timesheets home page" width="900">
+<a href="https://timesheets.cc/demo/demo.mp4">
+  <img src="docs/images/demo-video.jpg" alt="Watch the two-minute narrated walkthrough" width="900">
+</a>
 
 </div>
 
-> **Proof of concept.** Built and tested, but not yet used with real clinicians or real money. It calculates gross hours and amounts only: tax, withholding and payroll payment happen elsewhere. All people and facilities shown are demonstration data.
+## The problem
 
-## What it does
+A locum or travel clinician works shifts at a facility. The facility has to agree those hours, be billed at one set of rates, and the clinician has to be paid at another. With paper and spreadsheets the same hours are typed several times, and the copies drift apart.
 
-A clinician works shifts at a facility. The facility agrees the hours, is billed at one set of rates, and the clinician is paid at another. Here the hours are entered once, and everything after that is calculated from that record.
+Here the hours are entered **once**. The approved total, the invoice line and the payroll line are all calculated from that single record.
 
 ```mermaid
 flowchart LR
@@ -28,16 +30,40 @@ flowchart LR
     C --> E[Payroll export<br>at pay rate]
 ```
 
-| Area | Highlights |
-|---|---|
-| **Time capture** | Week grid, clock in and out with an optional location check, shift patterns, expenses and mileage, paper timesheet upload with optional AI reading |
-| **Approval** | One-time email link with no sign-in, reply by text, bulk approve, delegation, backup approvers, typed signatures, anomaly flags |
-| **Pay rules** | Weekly 40, California, Alaska, Colorado and Nevada daily, hospital 8/80, holidays, on-call, call-back, flat rates, stipends |
-| **Billing** | Gap-free invoice numbers, PDF with timesheet backup, payment links and reminders, QuickBooks export |
-| **Payroll** | Generic CSV, ADP Workforce Now (W-2) and contractor (1099) layouts |
-| **Oversight** | Overview with margin and cash, facility portal, credential tracking, audit trail, weekly digest |
+## What it does
 
-Email, text, card payment, QuickBooks sync and AI reading need provider keys. Without them messages are stored in the in-app inbox and nothing is sent. The provider adapters have been tested against fakes only.
+### 1. Record time
+- Week grid designed for a phone, with saved shift patterns and copy-from-last-week
+- Clock in and out, with an optional location check against the facility
+- Expenses, mileage and receipts
+- Paper timesheet upload, with optional AI reading of the scan
+- Clinicians see their own gross earnings, including a projection for the current week
+
+### 2. Approve
+- Approvers can sign off from a private email link without creating a session, or by replying to a text
+- Bulk approval, out-of-office delegation, backup approvers, reminders and escalation
+- Typed signatures, and flags for unusual weeks such as very long shifts or short rest
+- Clinician credential checks that can block a submission until a licence is current
+- Approved time is never edited: a correction reverses it, replaces it and is approved again
+
+### 3. Calculate pay
+- Weekly 40, California, Alaska, Colorado and Nevada daily overtime, and hospital 8/80
+- Holiday, on-call, call-back, per-shift and per-day rates, and meal, housing and per diem stipends
+- Separate pay and bill rates with effective dates
+- The [pay rules](docs/pay-rules.md) are written down with worked examples, and the examples are tests
+
+### 4. Invoice and collect
+- Gap-free invoice numbers, assigned only when an invoice is issued
+- PDF invoices with timesheet backup, and every line traceable to its shifts
+- Payments and part-payments, reminders, payment links and QuickBooks export
+
+### 5. Run payroll and oversee
+- Payroll files for ADP Workforce Now (W-2), contractor bills (1099) and generic CSV, previewed before export
+- Staff overview of margin, cash and what is waiting
+- A portal for each facility showing spend, open invoices and who is cleared to work
+- An audit trail of changes to rates, rules and approved time
+
+> Email, text, card payment, QuickBooks sync and AI reading need provider keys. Without them, messages are stored in an in-app inbox and nothing is sent. Those provider adapters have been tested against fakes only.
 
 ## Screenshots
 
@@ -69,21 +95,51 @@ Email, text, card payment, QuickBooks sync and AI reading need provider keys. Wi
 | **Clinician earnings** | **Audit trail** |
 | <img src="docs/images/earnings.jpg" alt="Clinician gross earnings"> | <img src="docs/images/audit-trail.jpg" alt="Audit trail"> |
 
-## How to use it
+## Engineering highlights
 
-| Role | Start at | Typical steps | Demo account |
-|---|---|---|---|
-| Clinician | My week | Start the week, enter shifts and expenses, save, submit | `avery.dunmore@example.test` |
-| Facility approver | Approvals, or the emailed link | Review the hours and flags, then approve or reject with a reason | `approver1@example.test` |
-| Billing | Invoices | Build a draft for a facility and period, issue it, record payment | `billing@example.test` |
-| Payroll | Payroll | Build a batch, preview it, export the file | `payroll@example.test` |
-| Administrator | Overview | Set up users, facilities, assignments and rate cards | `admin@example.test` |
+| Challenge | Approach |
+|---|---|
+| **Money must reconcile** | `decimal` money with one rounding rule; invoice and payroll lines come from the same calculated lines |
+| **Invoice numbers cannot skip** | A counter row incremented inside the issuing transaction, because a database sequence leaves gaps on rollback |
+| **Time zones and daylight saving** | NodaTime throughout; weeks and days follow the facility's local time |
+| **Overtime rules differ by state** | A pure, database-free pay engine driven by rule definitions and covered by worked examples |
+| **Links that act without a login** | Random tokens stored only as hashes, expiring, rate limited and redacted from logs |
+| **Access control** | Role permissions and facility scope re-read on each request, so removing access takes effect at once |
+| **Unsafe spreadsheet content** | CSV exports neutralise formula injection |
+| **API and website staying in step** | TypeScript types generated from the API's OpenAPI document |
 
-Account managers run facilities, assignments and approvals. Viewers have read-only access. The demo password for a local copy is in [`deploy/README.md`](deploy/README.md).
+```mermaid
+flowchart TB
+    W[React and TypeScript website] -->|REST| API[ASP.NET Core API]
+    API -->|MediatR| S[Feature services]
+    S --> P[Pure pay engine]
+    S --> DB[(PostgreSQL via EF Core)]
+    S --> X[Adapters: email, SMS, payments,<br>QuickBooks, AI, geolocation]
+```
+
+**Scale of the codebase:** 30 API controllers, 175 endpoints and 44 database entities.
+
+**Testing:** about 1,000 .NET tests and 450 website tests, all passing as of December 2026. The .NET tests use an in-memory database, so row locking and relational constraints are not covered by them.
+
+**Stack:** .NET 10, ASP.NET Core, EF Core, PostgreSQL, MediatR, NodaTime, React 18, Vite, TypeScript, TanStack Query, Docker and nginx.
+
+## Try the live demo
+
+Open [timesheets.cc](https://timesheets.cc) and go to sign in. Demo accounts are filled in for you, so you can look around as different roles.
+
+| Role | What to look at |
+|---|---|
+| Facility approver | The approvals queue: review hours and flags, then approve or reject |
+| Billing | Build an invoice, then trace a line back to its shifts |
+| Payroll | Preview a payroll batch in each file layout |
+| Account manager | Facilities, assignments, rate cards and credentials |
+| Administrator | The overview, users and audit trail |
+
+It is a shared **proof of concept** with made-up people and facilities. It has not been used with real clinicians or real money, and it calculates gross amounts only: tax, withholding and payment happen elsewhere.
 
 ## Run it locally
 
-**You need:** .NET SDK 10, Node 20+, PostgreSQL, and the private `Nullref.*` NuGet packages (the feed in `src/nuget.config`, by default `C:\code\nullref-nuget`).
+**You need:** .NET SDK 10, Node 20+, PostgreSQL, and the private `Nullref.*` NuGet packages (the feed in `src/nuget.config`, by default `C:\code\nullref-nuget`). Without those packages the .NET projects will not build.
 
 **1. Settings.** Create a git-ignored `appsettings.development.json` beside `appsettings.json` in `WebsiteApi` (connection string, a development JWT signing key, the website base URL) and in `DataStorage.Migrations` (connection string). The local database is:
 
@@ -116,12 +172,12 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5724>.
+Open <http://localhost:5724>. The demo password for a local copy is in [`deploy/README.md`](deploy/README.md).
 
-## Tests
+**Tests:**
 
 ```bash
-cd src && dotnet test Nullref.Timesheets.slnx        # .NET, on the in-memory provider
+cd src && dotnet test Nullref.Timesheets.slnx        # .NET
 cd src/Nullref.Timesheets.Website && npm run verify  # typecheck, lint, format, unit tests, build
 ```
 
@@ -130,13 +186,7 @@ cd src/Nullref.Timesheets.Website && npm run verify  # typecheck, lint, format, 
 | Path | Contents |
 |---|---|
 | `src/` | .NET solution (domain, data, services, API, integrations, tests) and the React website |
-| `deploy/` | Dockerfiles, nginx and compose files. See [the deploy guide](deploy/README.md) |
+| `deploy/` | Dockerfiles, nginx and compose template. See [the deploy guide](deploy/README.md) |
 | `docs/` | [Pay rules](docs/pay-rules.md), [payroll layouts](docs/payroll-layouts.md) and plans |
 | `documentation/` | Feature tour and technical pages (open the HTML locally) |
-| `demo/` | [Scripted demo video pipeline](demo/README.md) |
-
-## More
-
-- [Pay rules](docs/pay-rules.md): how overtime, holidays and stipends are worked out, with examples
-- [Implementation plan](PLAN.md)
-- [Developer notes and known gaps](src/AGENTS.md)
+| `demo/` | [The scripted pipeline that records and narrates the demo video](demo/README.md) |
