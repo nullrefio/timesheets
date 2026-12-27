@@ -190,3 +190,8 @@ cd src/Nullref.Timesheets.Website && npm run verify  # typecheck, lint, format, 
 | `docs/` | [Pay rules](docs/pay-rules.md), [payroll layouts](docs/payroll-layouts.md) and plans |
 | `documentation/` | Feature tour and technical pages (open the HTML locally) |
 | `demo/` | [The scripted pipeline that records and narrates the demo video](demo/README.md) |
+
+## License
+
+Copyright (c) 2026 Chris Davis. Free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+All other rights are reserved. **For commercial use, contact Chris Davis at [cdavis@nullref.io](mailto:cdavis@nullref.io).**
