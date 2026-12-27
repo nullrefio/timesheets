@@ -90,6 +90,7 @@ Website: `cd Nullref.Timesheets.Website && npm install && npm run verify`.
 
 ## Known gaps / verification status
 
+- 2026-12-27: `Nullref.*` packages restore from the public feed `https://nuget.nullref.io` (no local folder). Moved to Common and EFCore.Extensions 2026.1227.1929, CommandQueryGenerator 2026.1227.2027, Geolocation client 2026.1227.2106 (needs NodaTime 3.3.7); `dotnet build` and `dotnet test` pass. The page-size cap below was not rechecked against the new `ModelBases`. Restore reports known vulnerabilities (NU1902/NU1903) in AngleSharp, HtmlSanitizer, MailKit, MimeKit, Newtonsoft.Json, SwaggerUI, Pkcs and Bcl.Cryptography; the previous versions reported the same list. Not yet addressed.
 - 2026-12-26, Windows (SDK 11.0.100): `dotnet test` and `npm run verify` pass. `Nullref.Common.ModelBases` 2026.1102.2005 puts no upper bound on `PagingCriteriaModel.PageSize`, so `ValidatableObjectExtensions.Validate` rejects anything over `MaxPageSize` (100); a paged query must call `Validate()`.
 
 - Tests (step 13): the InMemory provider does not enforce relational constraints, row locks or transactions, so the invoice-number

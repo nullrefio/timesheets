@@ -1,7 +1,7 @@
 # Deploy
 
 One host, four containers: `postgres`, `migrate` (one-off), `api` and `web` (nginx serving the website and proxying `/api`).
-This is a starting template: fill in your own settings. The images are runtime-only, so nothing is compiled on the server. You publish on a machine that can reach the private `Nullref.*` NuGet feed, then copy the output across.
+This is a starting template: fill in your own settings. The images are runtime-only, so nothing is compiled on the server. You publish on a machine that can reach nuget.org and the public `Nullref.*` feed (`https://nuget.nullref.io`), then copy the output across.
 
 **Status: not yet run end to end.** The compose file, Dockerfiles, `nginx.conf` and `publish.bat` have not been built or started as written here. `publish.bat` is a Windows script.
 

@@ -1,5 +1,5 @@
 @echo off
-REM Builds everything the compose file needs into deploy\out\. Run it on a machine that can reach the private Nullref* NuGet feed.
+REM Builds everything the compose file needs into deploy\out\. Run it on a machine that can reach nuget.org and https://nuget.nullref.io.
 REM Never run on Windows by its author: read it before you trust it.
 setlocal
 set ROOT=%~dp0..

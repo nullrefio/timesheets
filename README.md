@@ -139,7 +139,7 @@ It is a shared **proof of concept** with made-up people and facilities. It has n
 
 ## Run it locally
 
-**You need:** .NET SDK 10, Node 20+, PostgreSQL, and the private `Nullref.*` NuGet packages (the feed in `src/nuget.config`, by default `C:\code\nullref-nuget`). Without those packages the .NET projects will not build.
+**You need:** .NET SDK 10, Node 20+, and PostgreSQL. The `Nullref.*` packages restore from the public feed at `https://nuget.nullref.io`, set in `src/nuget.config`.
 
 **1. Settings.** Create a git-ignored `appsettings.development.json` beside `appsettings.json` in `WebsiteApi` (connection string, a development JWT signing key, the website base URL) and in `DataStorage.Migrations` (connection string). The local database is:
 
